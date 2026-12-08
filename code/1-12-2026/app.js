@@ -1,8 +1,31 @@
 import bodyParser from 'body-parser';
 import express from 'express';
+import morgan from 'morgan';
+import dotenv from 'dotenv';
+
+
+dotenv.config()
+
 
 const app = express()
+
+// middlewares -->
 app.use(express.json());
+app.use(morgan('tiny'))
+
+const PORT = process.env.PORT || 6500
+
+app.use((req, res, next) => {
+    console.log("meri request middlware 2 mai agaye");
+    
+    next()
+})
+
+app.use((req, res, next) => {
+    // req.requestTime = new Date().toISOString()
+    console.log("meri request middlware 3 mai agaye");
+    next()
+})
 
 let userArr = [
      {
@@ -40,7 +63,11 @@ let userArr = [
 // test 
 app.get("/", (req , res) => {
 
-    res.status(200).send("welcome to shop")
+    res.status(200).json({
+        status:"true",
+        message:"welcome to shop",
+        // time: req.requestTime
+    })
 })
 
 // update user api
@@ -121,9 +148,9 @@ app.get("/users", (req, res) => {
 //     message:"yelo kapry"
 //     })
 // })
+ 
 
-
-app.listen(5500, () =>{
-    console.log("server is listening on port 5500");
+app.listen(PORT, () =>{
+    console.log("server is listening on port " + PORT);
     
 })
