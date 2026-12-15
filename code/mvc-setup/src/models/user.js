@@ -15,7 +15,7 @@ const userShcema  = new mongoose.Schema({
         required:true
     },
     about:String
-})
+}, {timestamps:true})
 
 
 const userModel = mongoose.model("users", userShcema);
