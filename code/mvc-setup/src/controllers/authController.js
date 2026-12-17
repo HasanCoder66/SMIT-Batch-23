@@ -1,6 +1,9 @@
 import { successResponse } from "../handler/successResponse.js";
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
+import { sendEmailOTP } from "../services/sendEmail.js";
+import { v4 as uuidv4 } from 'uuid';
 
 const login = async (req, res, next) => {
   try {
@@ -20,11 +23,15 @@ const login = async (req, res, next) => {
       throw new Error("user not found");
     }
 
-    if (user) {
-      if (user.password != password) {
+   const isMatch = await bcrypt.compare(req.body.password, user.password)
+   console.log("is match --> password |",isMatch);
+   
+
+    
+      if (!isMatch) {
         throw new Error("invalid password");
       }
-    }
+    
 
     const token = jwt.sign(
       { id: user._id, email: user.email },
@@ -57,14 +64,25 @@ const signup = async (req, res) => {
 
     const user = new User(req.body);
 
-    console.log(user);
+  
+    const hashPass =  await bcrypt.hash(req.body.password, 10);
+    console.log("hash -->", hashPass);
 
+    const otp = uuidv4().slice(0,5)
+    console.log(otp);
+    
+    
+  const emailMessage = await sendEmailOTP(req.body.email, otp)   // mail , otp
+  console.log("email message -->",emailMessage);
+  
+    user.password = hashPass
     await user.save();
 
     return res.status(201).json({
       status: true,
-      message: "user signup successfully!",
+      message: `user signup successfully! and ${emailMessage}`,
     });
+
   } catch (error) {
     console.log(error.message);
     return res.status(400).json({
