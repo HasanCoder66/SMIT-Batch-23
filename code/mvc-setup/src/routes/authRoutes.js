@@ -1,11 +1,13 @@
 import express from 'express'
-import { forgotPassword, login, resetPassword, signup } from '../controllers/authController.js'
+import { forgotPassword, login, resendOTP, resetPassword, signup, verfiyEmail } from '../controllers/authController.js'
 
 
 const authRoutes = express.Router()
 
 authRoutes.post("/login", login )
 authRoutes.post("/signup", signup )
+authRoutes.post("/verify-email", verfiyEmail )
+authRoutes.post("/resend-otp", resendOTP )
 
 
 authRoutes.post("/forgot-password", forgotPassword)

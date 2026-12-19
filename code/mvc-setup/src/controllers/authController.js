@@ -31,7 +31,6 @@ const login = async (req, res, next) => {
       if (!isMatch) {
         throw new Error("invalid password");
       }
-    
 
     const token = jwt.sign(
       { id: user._id, email: user.email },
@@ -70,11 +69,19 @@ const signup = async (req, res) => {
 
     const otp = uuidv4().slice(0,5)
     console.log(otp);
+  
+    const otpExpiry = new Date().getTime() + 60000
+
+    console.log("otp expirty time -->", otpExpiry);
     
     
   const emailMessage = await sendEmailOTP(req.body.email, otp)   // mail , otp
   console.log("email message -->",emailMessage);
   
+
+
+    user.otp = otp
+    user.otpExpiry = otpExpiry
     user.password = hashPass
     await user.save();
 
@@ -92,4 +99,84 @@ const signup = async (req, res) => {
   }
 };
 
-export { login, forgotPassword, resetPassword, signup };
+const verfiyEmail = async (req, res, next) => {
+  try {
+    const {email, otp} = req.body;
+
+    if(!email || !otp){
+      throw new Error("all fields are required!")
+    }
+
+    const user = await User.findOne({email : email});
+
+    if(!user){
+      throw new Error("invalid email")
+    }
+
+    // console.log("time condition --> ",user.otpExpiry > Date.now());
+    
+
+
+    if(user.otpExpiry > Date.now()){
+
+      if(user.otp == req.body.otp){
+
+        user.isEmailVerified = true
+        user.otp = null
+        user.otpExpiry = null
+        user.save()
+        successResponse(200, true, "otp has verified", null, undefined, res)
+      }else{
+        throw new Error("wrong otp ")
+
+      }
+    }else{
+      throw new Error("otp has expired")
+    }
+
+    return successResponse(200, true, "email verfied successfully", null, null, res)
+
+  } catch (error) {
+    next(error.message)
+  }
+}
+
+
+
+const resendOTP = async (req, res, next) => {
+  try {
+    const {email} = req.body;
+
+    if(!email){
+      throw new Error("email is required!")
+    }
+
+    const user = await User.findOne({email : email});
+
+    if(!user){
+      throw new Error("invalid email")
+    }
+
+    // console.log("time condition --> ",user.otpExpiry > Date.now());
+      const otp = uuidv4().slice(0,5)
+    console.log(otp);
+  
+    const otpExpiry = new Date().getTime() + 60000
+
+    console.log("otp expirty time -->", otpExpiry);
+
+
+    await sendEmailOTP(req.body.email, otp)
+
+    user.otp = otp
+    user.otpExpiry = otpExpiry
+    await user.save();
+
+    return successResponse(200, true, "resend OTP successfully", null, null, res)
+
+  } catch (error) {
+    next(error.message)
+  }
+}
+
+export { login, forgotPassword, resetPassword, signup, verfiyEmail, resendOTP };

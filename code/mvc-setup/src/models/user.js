@@ -14,6 +14,14 @@ const userShcema  = new mongoose.Schema({
         type:String,
         required:true
     },
+    otp: String,
+    otpExpiry:{
+        type:Date
+    },
+    isEmailVerified:{
+        type:Boolean,
+        default :false
+    },
     about:String
 }, {timestamps:true})
 

@@ -27,14 +27,14 @@ app.use("/api/users", userRoutes)
 // error middleware 
 app.use((err, req, res, next) => {
 
-  console.log("error laraha hon kahi se -->",err.message);
+  console.log("error laraha hon kahi se -->",err);
   // if(err == "email is required"){
   //   return res.status(400).json({
   //     status:false,
   //     message : err
   //   })
   // }
-  const error = err.message || "bad request"; 
+  const error = err || "bad request"
   const statusCode = err.statusCode || 500
 
   return res.status(statusCode).json({
